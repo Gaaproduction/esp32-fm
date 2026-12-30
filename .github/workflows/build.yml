@@ -1,0 +1,17 @@
+name: Build ESP32 Firmware
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v1
+      - run: |
+          arduino-cli core update-index --additional-urls https://githubusercontent.com
+          arduino-cli core install esp32:esp32 --additional-urls https://githubusercontent.com
+          arduino-cli lib install "Adafruit SSD1306" "Adafruit GFX Library"
+          arduino-cli compile --fqbn esp32:esp32:esp32 --export-binaries esp32-fm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esp32-firmware
+          path: esp32-fm/build/esp32.esp32.esp32/*.bin
